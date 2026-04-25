@@ -1,0 +1,58 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile in the application",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "groupId": { "type": "string", "description": "The current group the user belongs to" },
+        "email": { "type": "string" }
+      },
+      "required": ["displayName", "email"]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "A shared space for recipes",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "inviteCode", "createdBy", "createdAt"]
+    },
+    "Recipe": {
+      "title": "Recipe",
+      "description": "A recipe saved to the group feed",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "ingredients": { "type": "array", "items": { "type": "string" } },
+        "instructions": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "groupId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "instructions", "groupId", "createdBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Individual user profiles"
+    },
+    "/groups/{groupId}": {
+      "schema": "Group",
+      "description": "Collection of groups"
+    },
+    "/groups/{groupId}/recipes/{recipeId}": {
+      "schema": "Recipe",
+      "description": "Recipes within a specific group"
+    }
+  }
+}

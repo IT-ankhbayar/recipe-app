@@ -1,0 +1,6 @@
+{
+  "name": "Culinary Atelier",
+  "description": "A collaborative private cookbook for groups. Features an AI Chef to generate recipes from ingredients and a shared feed to save and discover meals together.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

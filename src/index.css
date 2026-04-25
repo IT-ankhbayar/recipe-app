@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", serif;
+  
+  --color-brand-sage: #8B9D8B;
+  --color-brand-cream: #FDFBF7;
+  --color-brand-sand: #F5F1E9;
+  --color-brand-border: #E8E2D6;
+  --color-brand-text: #3D3A35;
+  --color-brand-muted: #A69F92;
+  --color-brand-accent: #D97706;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-cream text-brand-text font-sans antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif italic;
+  }
+}
+
+.markdown-body {
+  @apply font-sans leading-relaxed text-brand-text;
+}
+
+.markdown-body h1, .markdown-body h2, .markdown-body h3 {
+  @apply font-serif mt-6 mb-4 font-bold italic;
+}
+
+.markdown-body p {
+  @apply mb-4 opacity-90;
+}
+
+.markdown-body ul, .markdown-body ol {
+  @apply mb-4 ml-6 list-disc opacity-90;
+}
+
+.markdown-body li {
+  @apply mb-1;
+}

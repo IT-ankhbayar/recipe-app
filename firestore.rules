@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isInGroup(groupId) {
+      return isSignedIn() && getUserData().groupId == groupId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Entity Validations ---
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['displayName', 'email']) &&
+             data.displayName is string && data.displayName.size() <= 100 &&
+             data.email == request.auth.token.email &&
+             (data.get('groupId', null) == null || data.groupId is string);
+    }
+
+    function isValidGroup(data) {
+      return data.keys().hasAll(['name', 'inviteCode', 'createdBy', 'createdAt']) &&
+             data.name is string && data.name.size() <= 100 &&
+             data.inviteCode is string && data.inviteCode.size() == 6 &&
+             data.createdBy == request.auth.uid &&
+             data.createdAt == request.time;
+    }
+
+    function isValidRecipe(data) {
+      return data.keys().hasAll(['title', 'instructions', 'groupId', 'createdBy', 'createdAt']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.instructions is string && data.instructions.size() <= 10000 &&
+             data.groupId is string &&
+             data.createdBy == request.auth.uid &&
+             data.createdAt == request.time;
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == userId && isValidUser(request.resource.data);
+    }
+
+    match /groups/{groupId} {
+      allow read: if isSignedIn(); // Allow reading group to find by invite code or check membership
+      allow create: if isSignedIn() && isValidGroup(request.resource.data);
+      allow update: if isSignedIn() && (
+        // Only allow updating if you are the creator or potentially joining
+        // For joining, we update the user's groupId, not the group itself in this model.
+        // But maybe we want to track members in the group too for easier "isInGroup" check.
+        // For now, isInGroup checks the user's doc.
+        false 
+      );
+    }
+
+    match /groups/{groupId}/recipes/{recipeId} {
+      allow list: if isInGroup(groupId);
+      allow get: if isInGroup(groupId);
+      allow create: if isInGroup(groupId) && isValidRecipe(request.resource.data);
+      allow update: if isInGroup(groupId) && request.resource.data.createdBy == request.auth.uid && isValidRecipe(request.resource.data) && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'instructions', 'ingredients', 'imageUrl'])
+      );
+      allow delete: if isInGroup(groupId) && resource.data.createdBy == request.auth.uid;
+    }
+  }
+}
